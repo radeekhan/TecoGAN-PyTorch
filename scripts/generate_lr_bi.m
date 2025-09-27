@@ -1,48 +1,87 @@
 function generate_lr_bi()
+    up_scale = 4;
+    mod_scale = 4;
+    idx = 0;
+    
+    data_path = 'E:\Python_projects\TecoGAN-PyTorch-main\data\REDS\Raw\';
 
-up_scale = 4;
-mod_scale = 4;
-idx = 0;
-filepaths = dir('./data/VimeoTecoGAN/Raw/*/*.png');
+    % Check if folder exists
+    if exist(data_path, 'dir') ~= 7
+        error('Error: Folder does not exist! Check the path: %s', data_path);
+    end
 
-for i = 1 : length(filepaths)
-    [~,imname,ext] = fileparts(filepaths(i).name);
-    folder_path = filepaths(i).folder;
-    save_lr_folder = strrep(folder_path, 'Raw', 'Bicubic4xLR')
-	save_bi_folder = strrep(folder_path, 'Raw', 'Bicubic4xBI')
-    if ~exist(save_lr_folder, 'dir')
-        mkdir(save_lr_folder);
+    % Get subfolders inside 'Raw'
+    subfolders = dir(data_path);
+    subfolders = subfolders([subfolders.isdir]); % Keep only directories
+    subfolders = subfolders(~ismember({subfolders.name}, {'.', '..'})); % Remove '.' and '..'
+
+    % Initialize filepaths as a **cell array**
+    filepaths = {};
+
+    % Loop through each subfolder and collect PNG file paths
+    for i = 1:length(subfolders)
+        folder_path = fullfile(data_path, subfolders(i).name);
+
+        % Get all PNG files in the folder
+        png_files = dir(fullfile(folder_path, '*.png'));
+
+        if isempty(png_files)
+            fprintf('No PNG files found in %s\n', folder_path);
+        else
+            fprintf('Found %d PNG files in %s\n', length(png_files), folder_path);
+            
+            % Store files as a cell array
+            for j = 1:length(png_files)
+                filepaths{end+1} = fullfile(folder_path, png_files(j).name);
+            end
+        end
     end
-	if ~exist(save_bi_folder, 'dir')
-        mkdir(save_bi_folder);
+
+    % If no files were found, exit
+    if isempty(filepaths)
+        error('No PNG files found in any subfolders of %s', data_path);
     end
-    if isempty(imname)
-        disp('Ignore . folder.');
-    elseif strcmp(imname, '.')
-        disp('Ignore .. folder.');
-    else
-        idx = idx + 1;
-        str_rlt = sprintf('%d\t%s.\n', idx, imname);
-        fprintf(str_rlt);
-        % read image
+
+    % Process each file
+    for i = 1:length(filepaths)
+        % Extract file name and folder
+        [folder_path, imname, ext] = fileparts(filepaths{i});  % **FIXED**
+
+        % Define output directories
+        save_lr_folder = strrep(folder_path, 'Raw', 'Bicubic4xLR');
+        save_bi_folder = strrep(folder_path, 'Raw', 'Bicubic4xBI');
+
+        % Create output directories if they don’t exist
+        if exist(save_lr_folder, 'dir') ~= 7
+            mkdir(save_lr_folder);
+        end
+
+        if exist(save_bi_folder, 'dir') ~= 7
+            mkdir(save_bi_folder);
+        end
+
+        % Read image
         img = imread(fullfile(folder_path, [imname, ext]));
         img = im2double(img);
-        % modcrop
-        img = modcrop(img, mod_scale);
-        % LR
+
+        % Crop image
+        img = modcrop(img, mod_scale);  % Call external function
+
+        % Generate LR and BI images
         im_LR = imresize(img, 1/up_scale, 'bicubic');
         im_BI = imresize(im_LR, up_scale, 'bicubic');
-        if exist('save_lr_folder', 'var')
-            imwrite(im_LR, fullfile(save_lr_folder, [imname, '.png']));
-        end
-        if exist('save_bi_folder', 'var')
-            imwrite(im_BI, fullfile(save_bi_folder, [imname, '.png']));
-        end
+
+        % Save images
+        imwrite(im2uint8(im_LR), fullfile(save_lr_folder, [imname, '.png']));
+        imwrite(im2uint8(im_BI), fullfile(save_bi_folder, [imname, '.png']));
+
+        % Print progress
+        fprintf('%d\tProcessed %s\n', idx, imname);
+        idx = idx + 1;
     end
 end
-end
 
-%% modcrop
+%% modcrop function
 function img = modcrop(img, modulo)
 if size(img,3) == 1
     sz = size(img);

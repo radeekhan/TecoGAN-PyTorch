@@ -202,3 +202,12 @@ If you use this code for your research, please cite the following paper and our 
 This code is built on [TecoGAN-TensorFlow](https://github.com/thunil/TecoGAN), [BasicSR](https://github.com/xinntao/BasicSR) and [LPIPS](https://github.com/richzhang/PerceptualSimilarity). We thank the authors for sharing their codes.
 
 If you have any questions, feel free to email me `jn.deng@foxmail.com`
+
+
+pip install torch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 --index-url https://download.pytorch.org/whl/cu117
+
+python -c "import torch; print(f'PyTorch version: {torch.__version__}'); print(f'CUDA available: {torch.cuda.is_available()}')"
+
+
+
+set KMP_DUPLICATE_LIB_OK=TRUE && python codes/main.py --exp_dir experiments_BI/FRVSR/FRVSR_VimeoTecoGAN_4xSR_2GPU --mode train --opt train.yml --gpu_ids 0

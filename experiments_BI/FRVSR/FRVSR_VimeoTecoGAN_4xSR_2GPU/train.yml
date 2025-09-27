@@ -10,9 +10,9 @@ dataset:
     type: BI
 
   train:
-    name: VimeoTecoGAN
-    gt_seq_dir: data/VimeoTecoGAN/GT.lmdb
-    lr_seq_dir: data/VimeoTecoGAN/Bicubic4xLR.lmdb
+    name: REDS
+    gt_seq_dir: data/REDS/GT.lmdb
+    lr_seq_dir: data/REDS/Bicubic4xLR.lmdb
     filter_file: ~
     data_type: rgb
     gt_crop_size: 128
