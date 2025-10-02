@@ -1,3 +1,8 @@
 /data/REDS/
 /data/Vid4/
 /data/ToS3/
+/experiments_BI/FRVSR/frvs1.txt
+/experiments_BI/FRVSR/FRVSR_VimeoTecoGAN_4xSR_2GPU/test/
+/experiments_BI/FRVSR/FRVSR_VimeoTecoGAN_4xSR_2GPU/train/
+/experiments_BI/FRVSR.zip
+/results/*

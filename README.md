@@ -211,3 +211,5 @@ python -c "import torch; print(f'PyTorch version: {torch.__version__}'); print(f
 
 
 set KMP_DUPLICATE_LIB_OK=TRUE && python codes/main.py --exp_dir experiments_BI/FRVSR/FRVSR_VimeoTecoGAN_4xSR_2GPU --mode train --opt train.yml --gpu_ids 0
+
+python ./codes/official_metrics/evaluate.py -m FRVSR_BI_4x_Vimeo_iter280K
